@@ -1,20 +1,15 @@
-// src/App.tsx
 import { useState, useEffect } from "react";
 import Game from "./Components/Game";
+import Leaderboard from "./Components/Leaderboard";
 import type { PlayerStat } from "./types";
 
 export default function App() {
-  // Add your first name here!
-  const title = "YourName's Tic Tac Toe"; 
+  const title = "Demario's Tic Tac Toe"; 
 
-  // Player names state
   const [playerX, setPlayerX] = useState("");
   const [playerO, setPlayerO] = useState("");
-  
-  // Game state (Starts as "setup" to get names, then "playing")
   const [isPlaying, setIsPlaying] = useState(false);
 
-  // Leaderboard state with lazy initializer (Page 14)
   const [leaderboard, setLeaderboard] = useState<PlayerStat[]>(() => {
     try {
       const saved = localStorage.getItem("ttt-leaderboard");
@@ -24,12 +19,10 @@ export default function App() {
     }
   });
 
-  // Save to localStorage whenever leaderboard changes (Page 14)
   useEffect(() => {
     localStorage.setItem("ttt-leaderboard", JSON.stringify(leaderboard));
   }, [leaderboard]);
 
-  // Merge stats by username (Page 16)
   const recordResult = (username: string, result: "wins" | "losses" | "squashes") => {
     setLeaderboard((prev) => {
       const existing = prev.find((p) => p.username === username);
@@ -44,9 +37,8 @@ export default function App() {
     });
   };
 
-  // Game end handler
   const handleGameEnd = (winner: "X" | "O" | "Draw", squash: boolean) => {
-    if (winner === "Draw") return; // No stats for draws in this spec
+    if (winner === "Draw") return;
 
     const winnerName = winner === "X" ? playerX : playerO;
     const loserName = winner === "X" ? playerO : playerX;
@@ -58,10 +50,9 @@ export default function App() {
       recordResult(winnerName, "squashes");
     }
 
-    setIsPlaying(false); // Return to start screen to confirm names
+    setIsPlaying(false);
   };
 
-  // Delete Options (Page 18)
   const handleDeleteAll = () => {
     if (window.confirm("Are you sure you want to delete all stats?")) {
       setLeaderboard([]);
@@ -77,16 +68,12 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-slate-950 p-8 flex flex-col items-center gap-8">
-      {/* Title from Page 19 (Gradient) */}
       <h1 className="text-4xl md:text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-sky-400 to-emerald-400 text-center mt-4">
         {title}
       </h1>
 
       <div className="w-full max-w-4xl grid grid-cols-1 md:grid-cols-2 gap-8">
-        
-        {/* Left Side: Game Area */}
         <div className="bg-slate-900 p-6 rounded-2xl shadow-xl flex flex-col items-center justify-center min-h-[400px]">
-          
           {!isPlaying ? (
             <div className="flex flex-col gap-4 w-full max-w-xs text-center">
               <h2 className="text-xl font-bold text-white mb-2">Enter Players</h2>
@@ -123,8 +110,11 @@ export default function App() {
           )}
         </div>
 
-       
-        
+        <Leaderboard 
+          players={leaderboard} 
+          onDeleteAll={handleDeleteAll} 
+          onKeepTop3={handleKeepTop3} 
+        />
       </div>
     </div>
   );
